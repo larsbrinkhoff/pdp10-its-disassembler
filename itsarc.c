@@ -15,6 +15,7 @@
 
 #include <time.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <sys/time.h>
 
 #include "dis.h"
@@ -33,7 +34,7 @@ static word_t buffer[256 * 1024];
 
 static void usage (const char *x)
 {
-  fprintf (stderr, "Usage: %s -x|-t <file>\n", x);
+  fprintf (stderr, "Usage: %s [-W<word format>] -x|-t <file>\n", x);
   exit (1);
 }
 
@@ -171,7 +172,7 @@ extract_old_file (char *filename, int i, int extract)
 int
 main (int argc, char **argv)
 {
-  int extract;
+  int extract, opt;
   char string[7];
   word_t word;
   word_t *p;
@@ -181,26 +182,30 @@ main (int argc, char **argv)
   output_word_format = &its_word_format;
   output_file = stdout;
 
-  if (argc != 3)
-    usage (argv[0]);
-
-  if (argv[1][0] != '-')
-    usage (argv[0]);
-
-  switch (argv[1][1])
+  while ((opt = getopt (argc, argv, "txW:")) != -1)
     {
-    case 't':
-      extract = 0;
-      break;
-    case 'x':
-      extract = 1;
-      break;
-    default:
-      usage (argv[0]);
-      break;
+      switch (opt)
+	{
+	case 't':
+	  extract = 0;
+	  break;
+	case 'x':
+	  extract = 1;
+	  break;
+	case 'W':
+	  if (parse_output_word_format (optarg))
+	    usage (argv[0]);
+	  break;
+	default:
+	  usage (argv[0]);
+	  break;
+	}
     }
 
-  f = fopen (argv[2], "rb");
+  if (optind != argc - 1)
+    usage (argv[0]);
+
+  f = fopen (argv[optind], "rb");
 
   p = buffer;
   while ((word = get_word (f)) != -1)
