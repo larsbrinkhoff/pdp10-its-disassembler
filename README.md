@@ -48,6 +48,7 @@ Most tools support these PDP-10 36-bit word encodings:
 - Saildart.org UTF-8.
 - Tape images, 7 or 9 track.
 - Files stored in an Alto file system.
+- CP/M binaries stored on a PDP-10.
 
 Most tools that work with executable programs support these formats:
 
